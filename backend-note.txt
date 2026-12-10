@@ -1,1 +1,3 @@
-this is the backend branch notesgit 
+ResumeIQ Backend
+Developer: A
+Technology: Python and FastAPI
