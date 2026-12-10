@@ -1,12 +1,3 @@
 ResumeIQ Team Notes
 Project: ResumeIQ
-Status: Initial setup completed
-
-
-ResumeIQ Team Notes
-Project: ResumeIQ
-Status: Frontend development started
-
-ResumeIQ Team Notes
-Project: ResumeIQ
-Status: Frontend development started
+Status: Backend and Frontend development started
