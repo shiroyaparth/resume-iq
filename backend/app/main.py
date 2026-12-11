@@ -7,10 +7,9 @@ app = FastAPI(title="ResumeIQ API")
 class HealthResponse(BaseModel):
     status: str
     message: str
-
 @app.get("/")
 def root():
-    return {"message": "Welcome to ResumeIQ API"}
+    return {"message": "Welcome to ResumeIQ - AI Resume Analyzer"}
 
 
 @app.get("/health", response_model=HealthResponse)
