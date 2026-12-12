@@ -2,3 +2,4 @@ ResumeIQ frontend
 developer B
 Technology: HTML CSS Javascript
 
+Developer B: Working on resume upload UI.
