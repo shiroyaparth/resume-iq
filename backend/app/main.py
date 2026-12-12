@@ -8,6 +8,7 @@ from uuid import uuid4
 app = FastAPI(title="ResumeIQ API")
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+MAX_UPLOAD_SIZE = 5 * 1024 * 1024
 
 app.add_middleware(
     CORSMiddleware,
@@ -40,7 +41,13 @@ async def upload_resume(resume: UploadFile = File(...)):
             detail="Only PDF files are allowed"
         )
 
-    file_content = await resume.read()
+    file_content = await resume.read(MAX_UPLOAD_SIZE + 1)
+
+    if len(file_content) > MAX_UPLOAD_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="File size exceeds 5 MB limit"
+        )
 
     if not file_content.startswith(b"%PDF-"):
         raise HTTPException(
