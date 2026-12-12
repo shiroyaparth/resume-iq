@@ -1,3 +1,1 @@
-ResumeIQ Backend
-Developer: A
-Technology: Python and FastAPI
+Developer A: Working on resume upload API.
