@@ -1,8 +1,21 @@
 
 from fastapi import FastAPI , UploadFile , File , HTTPException
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from uuid import uuid4
 
 app = FastAPI(title="ResumeIQ API")
+UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5500"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class HealthResponse(BaseModel):
     status: str
@@ -26,6 +39,14 @@ async def upload_resume(resume: UploadFile = File(...)):
             status_code=400,
             detail="Only PDF files are allowed"
         )
+
+    file_content = await resume.read()
+
+    saved_filename = f"{uuid4().hex}.pdf"
+    file_path = UPLOAD_DIR / saved_filename
+
+    file_path.write_bytes(file_content)
+
     return {
         "filename": resume.filename,
         "message": "Resume uploaded successfully"
