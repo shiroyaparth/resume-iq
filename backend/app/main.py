@@ -42,9 +42,14 @@ async def upload_resume(resume: UploadFile = File(...)):
 
     file_content = await resume.read()
 
+    if not file_content.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid PDF file"
+        )
+
     saved_filename = f"{uuid4().hex}.pdf"
     file_path = UPLOAD_DIR / saved_filename
-
     file_path.write_bytes(file_content)
 
     return {

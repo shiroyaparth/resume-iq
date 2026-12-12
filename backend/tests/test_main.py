@@ -73,3 +73,22 @@ def test_upload_resume_missing_file():
     response = client.post("/upload-resume")
 
     assert response.status_code == 422
+
+
+def test_upload_resume_invalid_pdf_content(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "UPLOAD_DIR", tmp_path)
+
+    response = client.post(
+        "/upload-resume",
+        files={
+            "resume": (
+                "fake.pdf",
+                b"This is not a real PDF file",
+                "application/pdf"
+            )
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid PDF file"
+    assert len(list(tmp_path.glob("*.pdf"))) == 0
