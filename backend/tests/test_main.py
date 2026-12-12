@@ -92,3 +92,24 @@ def test_upload_resume_invalid_pdf_content(tmp_path, monkeypatch):
     assert response.status_code == 400
     assert response.json()["detail"] == "Invalid PDF file"
     assert len(list(tmp_path.glob("*.pdf"))) == 0
+
+def test_upload_resume_exceeds_size_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "UPLOAD_DIR", tmp_path)
+    monkeypatch.setattr(main, "MAX_UPLOAD_SIZE", 10)
+
+    file_content = b"%PDF-" + b"A" * 10
+
+    response = client.post(
+        "/upload-resume",
+        files={
+            "resume": (
+                "large.pdf",
+                file_content,
+                "application/pdf"
+            )
+        }
+    )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "File size exceeds 5 MB limit"
+    assert len(list(tmp_path.glob("*.pdf"))) == 0
