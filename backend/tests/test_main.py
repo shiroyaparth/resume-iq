@@ -1,8 +1,7 @@
-
 from fastapi.testclient import TestClient
-from app.main import app
+from app import main
 
-client = TestClient(app)
+client = TestClient(main.app)
 
 
 def test_root_endpoint():
@@ -31,25 +30,28 @@ def test_health_response_schema():
     assert isinstance(data["status"], str)
     assert isinstance(data["message"], str)
 
+def test_upload_resume_saves_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "UPLOAD_DIR", tmp_path)
 
-def test_upload_resume_success():
+    file_content = b"%PDF-1.4 test content"
+
     response = client.post(
         "/upload-resume",
         files={
             "resume": (
                 "resume.pdf",
-                b"%PDF-1.4 test content",
+                file_content,
                 "application/pdf"
             )
         }
     )
 
     assert response.status_code == 200
-    assert response.json() == {
-        "filename": "resume.pdf",
-        "message": "Resume uploaded successfully"
-    }
 
+    saved_files = list(tmp_path.glob("*.pdf"))
+
+    assert len(saved_files) == 1
+    assert saved_files[0].read_bytes() == file_content
 
 def test_upload_resume_invalid_file():
     response = client.post(
