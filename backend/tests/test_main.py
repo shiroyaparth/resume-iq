@@ -113,3 +113,29 @@ def test_upload_resume_exceeds_size_limit(tmp_path, monkeypatch):
     assert response.status_code == 413
     assert response.json()["detail"] == "File size exceeds 5 MB limit"
     assert len(list(tmp_path.glob("*.pdf"))) == 0
+
+def test_cors_allows_local_frontend():
+    response = client.options(
+        "/upload-resume",
+        headers={
+            "Origin": "http://127.0.0.1:5500",
+            "Access-Control-Request-Method": "POST"
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == (
+        "http://127.0.0.1:5500"
+    )
+
+def test_cors_blocks_unauthorized_origin():
+    response = client.options(
+        "/upload-resume",
+        headers={
+            "Origin": "http://malicious-site.com",
+            "Access-Control-Request-Method": "POST"
+        }
+    )
+
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers
