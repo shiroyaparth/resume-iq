@@ -30,3 +30,44 @@ def test_health_response_schema():
 
     assert isinstance(data["status"], str)
     assert isinstance(data["message"], str)
+
+
+def test_upload_resume_success():
+    response = client.post(
+        "/upload-resume",
+        files={
+            "resume": (
+                "resume.pdf",
+                b"%PDF-1.4 test content",
+                "application/pdf"
+            )
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "filename": "resume.pdf",
+        "message": "Resume uploaded successfully"
+    }
+
+
+def test_upload_resume_invalid_file():
+    response = client.post(
+        "/upload-resume",
+        files={
+            "resume": (
+                "resume.txt",
+                b"test content",
+                "text/plain"
+            )
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Only PDF files are allowed"
+
+
+def test_upload_resume_missing_file():
+    response = client.post("/upload-resume")
+
+    assert response.status_code == 422
