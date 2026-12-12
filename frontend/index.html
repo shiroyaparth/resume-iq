@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ResumeIQ - AI Resume Analyzer</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
 </head>
 <body>
     <main class="container">
@@ -13,15 +14,26 @@
 
         <section>
             <h2>Upload Your Resume</h2>
-            <input type="file" accept=".pdf">
+            <input
+                type="file"
+                id="resumeFile"
+                accept=".pdf,application/pdf"
+            >
         </section>
 
         <section>
             <h2>Job Description</h2>
-            <textarea placeholder="Paste your job description here..."></textarea>
+            <textarea
+                id="jobDescription"
+                placeholder="Paste your job description here..."
+            ></textarea>
         </section>
 
-        <button type="button">Analyze Resume</button>
+        <button type="button" id="analyzeButton">
+            Analyze Resume
+        </button>
+
+        <p id="uploadStatus" role="status"></p>
     </main>
 </body>
 </html>
