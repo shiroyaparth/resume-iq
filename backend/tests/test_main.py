@@ -139,3 +139,4 @@ def test_cors_blocks_unauthorized_origin():
 
     assert response.status_code == 400
     assert "access-control-allow-origin" not in response.headers
+
