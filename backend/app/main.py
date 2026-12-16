@@ -24,6 +24,30 @@ app.add_middleware(
 class HealthResponse(BaseModel):
     status: str
     message: str
+
+async def read_valid_pdf(resume: UploadFile) -> bytes:
+    if not (resume.filename or "").lower().endswith(".pdf"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF files are allowed"
+        )
+
+    content = await resume.read(MAX_UPLOAD_SIZE + 1)
+
+    if len(content) > MAX_UPLOAD_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="File size exceeds 5 MB limit"
+        )
+
+    if not content.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid PDF file"
+        )
+
+    return content
+
 @app.get("/")
 def root():
     return {"message": "Welcome to ResumeIQ - AI Resume Analyzer"}
@@ -38,25 +62,7 @@ def health_check():
 
 @app.post("/upload-resume")
 async def upload_resume(resume: UploadFile = File(...)):
-    if not resume.filename.lower().endswith(".pdf"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF files are allowed"
-        )
-
-    file_content = await resume.read(MAX_UPLOAD_SIZE + 1)
-
-    if len(file_content) > MAX_UPLOAD_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail="File size exceeds 5 MB limit"
-        )
-
-    if not file_content.startswith(b"%PDF-"):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid PDF file"
-        )
+    file_content = await read_valid_pdf(resume)
 
     saved_filename = f"{uuid4().hex}.pdf"
     file_path = UPLOAD_DIR / saved_filename
