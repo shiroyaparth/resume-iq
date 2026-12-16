@@ -7,8 +7,10 @@ from uuid import uuid4
 from fastapi import Form
 from app.services.pdf_parser import extract_text
 from app.services.analyzer import analyze
+from app import database
 
 app = FastAPI(title="ResumeIQ API")
+database.init_db()
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 MAX_UPLOAD_SIZE = 5 * 1024 * 1024
@@ -105,9 +107,37 @@ async def analyze_resume(
 
     result = analyze(text, job_description)
 
-    return {
-        "id": uuid4().hex,
+    analysis_id = uuid4().hex
+    response_data = {
+        "id": analysis_id,
         "filename": resume.filename,
         "message": "Resume analyzed successfully",
         **result,
     }
+
+    database.save_analysis(
+        analysis_id,
+        resume.filename,
+        result["match_score"],
+        response_data,
+    )
+
+    return response_data
+
+
+@app.get("/history")
+def get_history():
+    return database.list_analyses()
+
+
+@app.get("/analysis/{analysis_id}")
+def get_analysis_by_id(analysis_id: str):
+    result = database.get_analysis(analysis_id)
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Analysis not found"
+        )
+
+    return result

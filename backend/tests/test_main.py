@@ -2,7 +2,16 @@ from fastapi.testclient import TestClient
 from app import main
 from pathlib import Path
 
+
 client = TestClient(main.app)
+import pytest
+from app import database
+
+
+@pytest.fixture(autouse=True)
+def temp_database(tmp_path, monkeypatch):
+    monkeypatch.setattr(database, "DB_PATH", tmp_path / "test.db")
+    database.init_db()
 
 
 def test_root_endpoint():
@@ -182,3 +191,49 @@ def test_analyze_fake_pdf():
     assert response.status_code == 400
     assert response.json()["detail"] == "Invalid PDF file"
 
+def test_history_empty():
+    response = client.get("/history")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_history_after_analyze():
+    with open(FIXTURE, "rb") as f:
+        client.post(
+            "/analyze",
+            files={"resume": ("resume.pdf", f, "application/pdf")},
+            data={"job_description": "JavaScript, Docker, AWS"},
+        )
+
+    response = client.get("/history")
+    rows = response.json()
+
+    assert response.status_code == 200
+    assert len(rows) == 1
+    assert rows[0]["filename"] == "resume.pdf"
+    assert rows[0]["match_score"] == 67
+    assert rows[0]["status"] == "completed"
+
+
+def test_get_analysis_by_id():
+    with open(FIXTURE, "rb") as f:
+        analyze_response = client.post(
+            "/analyze",
+            files={"resume": ("resume.pdf", f, "application/pdf")},
+            data={"job_description": "JavaScript, Docker, AWS"},
+        )
+
+    analysis_id = analyze_response.json()["id"]
+    response = client.get(f"/analysis/{analysis_id}")
+
+    assert response.status_code == 200
+    assert response.json()["id"] == analysis_id
+    assert response.json()["match_score"] == 67
+
+
+def test_get_analysis_not_found():
+    response = client.get("/analysis/does-not-exist")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Analysis not found"
