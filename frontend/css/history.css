@@ -1,0 +1,133 @@
+
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.demo-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.demo-notice .material-symbols-outlined {
+  flex-shrink: 0;
+  font-size: 21px;
+}
+
+.history-stat {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.history-stat p {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.history-stat h2 {
+  margin-top: 10px;
+  color: #0f172a;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.history-stat span {
+  display: block;
+  margin-top: 5px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.history-input {
+  width: 100%;
+  min-width: 160px;
+  padding: 11px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.history-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 23px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-badge.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.processing {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+#history-list tr {
+  transition: background 0.2s;
+}
+
+#history-list tr:hover {
+  background: #f8fafc;
+}
+
+#empty-state.hidden {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .history-stat {
+    padding: 18px;
+  }
+
+  .history-stat h2 {
+    font-size: 27px;
+  }
+
+  .history-input {
+    min-width: 0;
+  }
+
+  main {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+}
