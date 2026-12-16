@@ -123,3 +123,21 @@ async def analyze_resume(
     )
 
     return response_data
+
+
+@app.get("/history")
+def get_history():
+    return database.list_analyses()
+
+
+@app.get("/analysis/{analysis_id}")
+def get_analysis_by_id(analysis_id: str):
+    result = database.get_analysis(analysis_id)
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Analysis not found"
+        )
+
+    return result
