@@ -4,6 +4,9 @@ from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from uuid import uuid4
+from fastapi import Form
+from app.services.pdf_parser import extract_text
+from app.services.analyzer import analyze
 
 app = FastAPI(title="ResumeIQ API")
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
@@ -24,6 +27,30 @@ app.add_middleware(
 class HealthResponse(BaseModel):
     status: str
     message: str
+
+async def read_valid_pdf(resume: UploadFile) -> bytes:
+    if not (resume.filename or "").lower().endswith(".pdf"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF files are allowed"
+        )
+
+    content = await resume.read(MAX_UPLOAD_SIZE + 1)
+
+    if len(content) > MAX_UPLOAD_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="File size exceeds 5 MB limit"
+        )
+
+    if not content.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid PDF file"
+        )
+
+    return content
+
 @app.get("/")
 def root():
     return {"message": "Welcome to ResumeIQ - AI Resume Analyzer"}
@@ -38,25 +65,7 @@ def health_check():
 
 @app.post("/upload-resume")
 async def upload_resume(resume: UploadFile = File(...)):
-    if not resume.filename.lower().endswith(".pdf"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF files are allowed"
-        )
-
-    file_content = await resume.read(MAX_UPLOAD_SIZE + 1)
-
-    if len(file_content) > MAX_UPLOAD_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail="File size exceeds 5 MB limit"
-        )
-
-    if not file_content.startswith(b"%PDF-"):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid PDF file"
-        )
+    file_content = await read_valid_pdf(resume)
 
     saved_filename = f"{uuid4().hex}.pdf"
     file_path = UPLOAD_DIR / saved_filename
@@ -65,4 +74,40 @@ async def upload_resume(resume: UploadFile = File(...)):
     return {
         "filename": resume.filename,
         "message": "Resume uploaded successfully"
+    }
+
+@app.post("/analyze")
+async def analyze_resume(
+    resume: UploadFile = File(...),
+    job_description: str = Form(...),
+):
+    content = await read_valid_pdf(resume)
+
+    if not job_description.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Job description is required"
+        )
+
+    try:
+        text = extract_text(content)
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not read PDF"
+        )
+
+    if not text:
+        raise HTTPException(
+            status_code=422,
+            detail="No text found in PDF (scanned resume?)"
+        )
+
+    result = analyze(text, job_description)
+
+    return {
+        "id": uuid4().hex,
+        "filename": resume.filename,
+        "message": "Resume analyzed successfully",
+        **result,
     }
