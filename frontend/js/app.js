@@ -28,7 +28,7 @@
   const themeIcon = document.getElementById("theme-icon");
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024;
-  const API_URL = "http://127.0.0.1:8000/upload-resume";
+  const API_URL = "http://127.0.0.1:8000/analyze";
 
   let isUploading = false;
 
@@ -191,7 +191,8 @@
 
   async function uploadResume(file) {
     const formData = new FormData();
-    formData.append("resume", file);
+    formData.append("resume",file)
+    formData.append("job_description", jdTextarea.value);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
@@ -242,10 +243,8 @@
     try {
       const data = await uploadResume(file);
 
-      showStatus(
-        "success",
-        `${data.message} Your resume has been uploaded successfully.`
-      );
+      sessionStorage.setItem("analysisResult", JSON.stringify(data));
+      window.location.href = "results.html";
     } catch (error) {
       let message;
 
