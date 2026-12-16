@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis History | ResumeIQ</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/history.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+</head>
+
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <header class="border-b border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a href="index.html" class="text-2xl font-extrabold tracking-tight">
+        Resume<span class="text-blue-600">IQ</span>
+      </a>
+
+      <nav class="flex items-center gap-5 text-sm font-semibold">
+        <a href="index.html" class="text-slate-600 hover:text-blue-600">Analyzer</a>
+        <a href="results.html" class="text-slate-600 hover:text-blue-600">Results</a>
+        <span class="text-blue-600">History</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-12">
+
+    <section class="mb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-widest text-blue-600 mb-2">
+            Your workspace
+          </p>
+          <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+            Analysis History
+          </h1>
+          <p class="text-slate-500 mt-3">
+            Review and manage your previous resume analysis records.
+          </p>
+        </div>
+
+        <a href="index.html"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-white font-bold hover:bg-blue-700 transition">
+          <span class="material-symbols-outlined">add</span>
+          New Analysis
+        </a>
+      </div>
+    </section>
+
+    <div class="demo-notice mb-8">
+      <span class="material-symbols-outlined">info</span>
+      <p>
+        <strong>Demo Preview:</strong>
+        These are sample history records for UI demonstration.
+        They are not retrieved from actual resume analyses.
+      </p>
+    </div>
+
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+
+      <article class="history-stat">
+        <p>Total Analyses</p>
+        <h2 id="total-count">6</h2>
+        <span>Sample records</span>
+      </article>
+
+      <article class="history-stat">
+        <p>Completed</p>
+        <h2 id="completed-count">4</h2>
+        <span>Successfully processed</span>
+      </article>
+
+      <article class="history-stat">
+        <p>Average Match Score</p>
+        <h2>76%</h2>
+        <span>Across demo records</span>
+      </article>
+
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+
+      <div class="p-6 border-b border-slate-100">
+        <div class="flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
+
+          <div>
+            <h2 class="text-xl font-bold">Recent Analyses</h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Search and filter your analysis records.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                search
+              </span>
+              <input
+                id="history-search"
+                type="search"
+                placeholder="Search resume..."
+                class="history-input pl-10"
+              >
+            </div>
+
+            <select id="status-filter" class="history-input">
+              <option value="all">All Status</option>
+              <option value="completed">Completed</option>
+              <option value="processing">Processing</option>
+            </select>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-4">Resume</th>
+              <th class="px-6 py-4">Date</th>
+              <th class="px-6 py-4">Match Score</th>
+              <th class="px-6 py-4">Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="history-list" class="divide-y divide-slate-100">
+
+            <tr data-status="completed" data-name="python developer resume">
+              <td class="px-6 py-5">
+                <div class="flex items-center gap-3">
+                  <span class="file-icon material-symbols-outlined">picture_as_pdf</span>
+                  <div>
+                    <p class="font-bold text-sm">Python_Developer_Resume.pdf</p>
+                    <p class="text-xs text-slate-400">PDF Document</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-5 text-sm text-slate-500">Dec 15, 2026</td>
+              <td class="px-6 py-5">
+                <span class="font-bold text-slate-800">86%</span>
+              </td>
+              <td class="px-6 py-5">
+                <span class="status-badge completed">Completed</span>
+              </td>
+            </tr>
+
+            <tr data-status="completed" data-name="backend developer resume">
+              <td class="px-6 py-5">
+                <div class="flex items-center gap-3">
+                  <span class="file-icon material-symbols-outlined">picture_as_pdf</span>
+                  <div>
+                    <p class="font-bold text-sm">Backend_Developer.pdf</p>
+                    <p class="text-xs text-slate-400">PDF Document</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-5 text-sm text-slate-500">Dec 12, 2026</td>
+              <td class="px-6 py-5">
+                <span class="font-bold text-slate-800">78%</span>
+              </td>
+              <td class="px-6 py-5">
+                <span class="status-badge completed">Completed</span>
+              </td>
+            </tr>
+
+            <tr data-status="processing" data-name="frontend developer resume">
+              <td class="px-6 py-5">
+                <div class="flex items-center gap-3">
+                  <span class="file-icon material-symbols-outlined">picture_as_pdf</span>
+                  <div>
+                    <p class="font-bold text-sm">Frontend_Developer.pdf</p>
+                    <p class="text-xs text-slate-400">PDF Document</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-5 text-sm text-slate-500">Dec 10, 2026</td>
+              <td class="px-6 py-5 text-sm text-slate-400">--</td>
+              <td class="px-6 py-5">
+                <span class="status-badge processing">Processing</span>
+              </td>
+            </tr>
+
+            <tr data-status="completed" data-name="software engineer resume">
+              <td class="px-6 py-5">
+                <div class="flex items-center gap-3">
+                  <span class="file-icon material-symbols-outlined">picture_as_pdf</span>
+                  <div>
+                    <p class="font-bold text-sm">Software_Engineer.pdf</p>
+                    <p class="text-xs text-slate-400">PDF Document</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-5 text-sm text-slate-500">Dec 08, 2026</td>
+              <td class="px-6 py-5">
+                <span class="font-bold text-slate-800">72%</span>
+              </td>
+              <td class="px-6 py-5">
+                <span class="status-badge completed">Completed</span>
+              </td>
+            </tr>
+
+            <tr data-status="completed" data-name="data analyst resume">
+              <td class="px-6 py-5">
+                <div class="flex items-center gap-3">
+                  <span class="file-icon material-symbols-outlined">picture_as_pdf</span>
+                  <div>
+                    <p class="font-bold text-sm">Data_Analyst_Resume.pdf</p>
+                    <p class="text-xs text-slate-400">PDF Document</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-5 text-sm text-slate-500">Dec 05, 2026</td>
+              <td class="px-6 py-5">
+                <span class="font-bold text-slate-800">68%</span>
+              </td>
+              <td class="px-6 py-5">
+                <span class="status-badge completed">Completed</span>
+              </td>
+            </tr>
+
+            <tr data-status="processing" data-name="full stack developer resume">
+              <td class="px-6 py-5">
+                <div class="flex items-center gap-3">
+                  <span class="file-icon material-symbols-outlined">picture_as_pdf</span>
+                  <div>
+                    <p class="font-bold text-sm">FullStack_Developer.pdf</p>
+                    <p class="text-xs text-slate-400">PDF Document</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-5 text-sm text-slate-500">Dec 02, 2026</td>
+              <td class="px-6 py-5 text-sm text-slate-400">--</td>
+              <td class="px-6 py-5">
+                <span class="status-badge processing">Processing</span>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <div id="empty-state" class="hidden text-center py-12">
+        <span class="material-symbols-outlined text-4xl text-slate-300">search_off</span>
+        <p class="font-bold mt-3">No records found</p>
+        <p class="text-sm text-slate-500 mt-1">Try changing your search or filter.</p>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 text-sm text-slate-500">
+        Showing <span id="visible-count">6</span> sample records
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="text-center py-8 text-sm text-slate-400">
+    ResumeIQ · Resume Analysis History Demo
+  </footer>
+
+  <script src="js/history.js" defer></script>
+</body>
+</html>
