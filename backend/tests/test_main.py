@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from app import main
+from pathlib import Path
 
 client = TestClient(main.app)
 
@@ -139,4 +140,45 @@ def test_cors_blocks_unauthorized_origin():
 
     assert response.status_code == 400
     assert "access-control-allow-origin" not in response.headers
+
+FIXTURE = Path(__file__).parent / "fixtures" / "resume.pdf"
+
+
+def test_analyze_success():
+    with open(FIXTURE, "rb") as f:
+        response = client.post(
+            "/analyze",
+            files={"resume": ("resume.pdf", f, "application/pdf")},
+            data={"job_description": "JavaScript, Docker, AWS"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "JavaScript" in data["keywords"]["matched"]
+    assert "AWS" in data["keywords"]["matched"]
+    assert "Docker" in data["keywords"]["missing"]
+    assert data["match_score"] == 67
+
+
+def test_analyze_empty_job_description():
+    with open(FIXTURE, "rb") as f:
+        response = client.post(
+            "/analyze",
+            files={"resume": ("resume.pdf", f, "application/pdf")},
+            data={"job_description": "   "},
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Job description is required"
+
+
+def test_analyze_fake_pdf():
+    response = client.post(
+        "/analyze",
+        files={"resume": ("fake.pdf", b"not a pdf", "application/pdf")},
+        data={"job_description": "Python"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid PDF file"
 
