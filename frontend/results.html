@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8faff">
+  <title>ResumeIQ | Results Dashboard</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/results.css">
+</head>
+
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-blue-600 text-3xl">analytics</span>
+        <span class="text-xl font-extrabold tracking-tight">Resume<span class="text-blue-600">IQ</span></span>
+      </a>
+
+      <div class="flex items-center gap-4">
+        <span class="hidden sm:inline text-sm text-slate-500">Resume Analysis</span>
+        <a href="index.html" class="text-sm font-semibold text-blue-600 hover:text-blue-800">
+          Analyze another resume →
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-5 md:px-8 py-8 md:py-12">
+
+    <div class="demo-banner mb-8">
+      <span class="material-symbols-outlined">science</span>
+      <div>
+        <strong>Demo Preview</strong>
+        <p>This dashboard uses sample data to demonstrate the results interface. It is not an actual analysis of your uploaded resume.</p>
+      </div>
+    </div>
+
+    <section class="mb-8">
+      <p class="text-sm font-semibold text-blue-600 mb-2">ANALYSIS OVERVIEW</p>
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">Your Resume Report</h1>
+      <p class="text-slate-500 mt-2">A sample overview of how your resume could match a job description.</p>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+
+      <div class="dashboard-card lg:col-span-1 flex flex-col items-center justify-center text-center">
+        <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">Resume Match Score</p>
+
+        <div class="score-ring my-6">
+          <div class="score-inner">
+            <span class="text-5xl font-extrabold">78</span>
+            <span class="text-sm text-slate-400 font-semibold">/ 100</span>
+          </div>
+        </div>
+
+        <span class="score-label">Good Match</span>
+        <p class="text-sm text-slate-500 mt-3 max-w-xs">
+          Sample score indicating a potential match with the target job description.
+        </p>
+      </div>
+
+      <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+        <div class="dashboard-card">
+          <div class="flex items-center justify-between mb-5">
+            <span class="text-sm font-semibold text-slate-500">Keyword Match</span>
+            <span class="material-symbols-outlined text-blue-600">key</span>
+          </div>
+          <p class="text-4xl font-extrabold">18<span class="text-lg text-slate-400">/24</span></p>
+          <p class="text-sm text-slate-500 mt-2">Sample keywords identified</p>
+          <div class="progress-track mt-5">
+            <div class="progress-fill" style="width:75%"></div>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">75% sample match</p>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="flex items-center justify-between mb-5">
+            <span class="text-sm font-semibold text-slate-500">Skills Identified</span>
+            <span class="material-symbols-outlined text-violet-600">psychology</span>
+          </div>
+          <p class="text-4xl font-extrabold">12</p>
+          <p class="text-sm text-slate-500 mt-2">Relevant skills in sample data</p>
+          <div class="flex gap-2 mt-5 flex-wrap">
+            <span class="mini-tag">Python</span>
+            <span class="mini-tag">SQL</span>
+            <span class="mini-tag">FastAPI</span>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-sm font-semibold text-slate-500">Matched Keywords</span>
+            <span class="material-symbols-outlined text-emerald-600">check_circle</span>
+          </div>
+          <div class="keyword-list">
+            <span class="keyword matched">Python</span>
+            <span class="keyword matched">REST API</span>
+            <span class="keyword matched">SQL</span>
+            <span class="keyword matched">Git</span>
+            <span class="keyword matched">FastAPI</span>
+            <span class="keyword matched">Problem Solving</span>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-sm font-semibold text-slate-500">Missing Keywords</span>
+            <span class="material-symbols-outlined text-amber-600">info</span>
+          </div>
+          <div class="keyword-list">
+            <span class="keyword missing">AWS</span>
+            <span class="keyword missing">Docker</span>
+            <span class="keyword missing">CI/CD</span>
+            <span class="keyword missing">Testing</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
+
+      <div class="dashboard-card">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="icon-box green">
+            <span class="material-symbols-outlined">thumb_up</span>
+          </span>
+          <div>
+            <h2 class="font-bold text-lg">Your Strengths</h2>
+            <p class="text-sm text-slate-500">Sample positive indicators</p>
+          </div>
+        </div>
+
+        <ul class="insight-list">
+          <li>
+            <span class="material-symbols-outlined">check_circle</span>
+            Strong alignment with core programming skills.
+          </li>
+          <li>
+            <span class="material-symbols-outlined">check_circle</span>
+            Relevant backend development keywords.
+          </li>
+          <li>
+            <span class="material-symbols-outlined">check_circle</span>
+            Good coverage of database-related skills.
+          </li>
+        </ul>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="icon-box amber">
+            <span class="material-symbols-outlined">trending_up</span>
+          </span>
+          <div>
+            <h2 class="font-bold text-lg">Areas to Improve</h2>
+            <p class="text-sm text-slate-500">Sample improvement suggestions</p>
+          </div>
+        </div>
+
+        <ul class="insight-list improvement-list">
+          <li>
+            <span class="material-symbols-outlined">lightbulb</span>
+            Include relevant cloud technology experience.
+          </li>
+          <li>
+            <span class="material-symbols-outlined">lightbulb</span>
+            Highlight testing and deployment practices.
+          </li>
+          <li>
+            <span class="material-symbols-outlined">lightbulb</span>
+            Add measurable achievements to project descriptions.
+          </li>
+        </ul>
+      </div>
+
+    </section>
+
+    <section class="dashboard-card mb-8">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="icon-box blue">
+          <span class="material-symbols-outlined">tips_and_updates</span>
+        </span>
+        <div>
+          <h2 class="font-bold text-lg">Recommended Next Steps</h2>
+          <p class="text-sm text-slate-500">Suggestions based on this sample report</p>
+        </div>
+      </div>
+
+      <div class="recommendation-grid">
+        <div class="recommendation-item">
+          <span class="recommendation-number">01</span>
+          <div>
+            <h3>Optimize your skills section</h3>
+            <p>Prioritize skills that are relevant to the target role.</p>
+          </div>
+        </div>
+
+        <div class="recommendation-item">
+          <span class="recommendation-number">02</span>
+          <div>
+            <h3>Improve project descriptions</h3>
+            <p>Explain your contribution, tools used, and outcomes.</p>
+          </div>
+        </div>
+
+        <div class="recommendation-item">
+          <span class="recommendation-number">03</span>
+          <div>
+            <h3>Include relevant keywords</h3>
+            <p>Use missing job-related terms where they accurately reflect your experience.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p class="text-xs text-slate-400">ResumeIQ · Sample dashboard preview</p>
+      <a href="index.html" class="primary-button">
+        <span class="material-symbols-outlined">refresh</span>
+        Analyze Another Resume
+      </a>
+    </div>
+
+  </main>
+
+  <script src="js/results.js" defer></script>
+</body>
+</html>
