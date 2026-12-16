@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -29,36 +30,38 @@
   const MAX_FILE_SIZE = 5 * 1024 * 1024;
   const API_URL = "http://127.0.0.1:8000/upload-resume";
 
+  let isUploading = false;
+
   function showStatus(type, message) {
     statusArea.hidden = false;
     statusArea.className =
       "flex items-center justify-between gap-gutter-md rounded-md px-gutter-md py-gutter-sm";
 
-    if (type === "error") {
-      statusArea.classList.add(
+    const styles = {
+      error: [
         "bg-light-error-container",
         "dark:bg-dark-error-container",
         "text-light-on-error-container",
         "dark:text-dark-on-error-container"
-      );
-      statusIcon.textContent = "error";
-    } else if (type === "success") {
-      statusArea.classList.add(
+      ],
+      success: [
         "bg-light-success-container",
         "dark:bg-dark-success-container",
         "text-light-on-success-container",
         "dark:text-dark-on-success-container"
-      );
-      statusIcon.textContent = "check_circle";
-    } else {
-      statusArea.classList.add(
+      ],
+      info: [
         "bg-light-surface-container-low",
         "dark:bg-dark-surface-container-high",
         "text-light-on-surface",
         "dark:text-dark-on-surface"
-      );
-      statusIcon.textContent = "info";
-    }
+      ]
+    };
+
+    statusArea.classList.add(...styles[type]);
+    statusIcon.textContent =
+      type === "error" ? "error" :
+      type === "success" ? "check_circle" : "info";
 
     statusText.textContent = message;
   }
@@ -70,22 +73,15 @@
   function showSelectedFile(file) {
     if (!file) return false;
 
-    const isPdf =
-      file.type === "application/pdf" ||
-      file.name.toLowerCase().endsWith(".pdf");
-
-    if (!isPdf) {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
       fileInput.value = "";
-      showStatus("error", "Only PDF files are allowed. Please choose a PDF.");
+      showStatus("error", "Only PDF files are allowed.");
       return false;
     }
 
     if (file.size > MAX_FILE_SIZE) {
       fileInput.value = "";
-      showStatus(
-        "error",
-        "File exceeds the 5MB limit. Please choose a smaller PDF."
-      );
+      showStatus("error", "File exceeds the 5MB limit.");
       return false;
     }
 
@@ -95,17 +91,14 @@
     dropzone.hidden = true;
     uploadedCard.hidden = false;
 
-    showStatus("success", "Resume selected successfully. Ready to upload.");
-
+    showStatus("success", "Resume selected successfully.");
     return true;
   }
 
-  // PDF selection
   fileInput.addEventListener("change", () => {
     showSelectedFile(fileInput.files[0]);
   });
 
-  // Drag and drop
   ["dragenter", "dragover"].forEach((eventName) => {
     dropzone.addEventListener(eventName, (event) => {
       event.preventDefault();
@@ -122,7 +115,6 @@
 
   dropzone.addEventListener("drop", (event) => {
     const file = event.dataTransfer.files[0];
-
     if (!file) return;
 
     const transfer = new DataTransfer();
@@ -132,15 +124,15 @@
     showSelectedFile(file);
   });
 
-  // Remove selected file
   removeFileButton.addEventListener("click", () => {
+    if (isUploading) return;
+
     fileInput.value = "";
     uploadedCard.hidden = true;
     dropzone.hidden = false;
     statusArea.hidden = true;
   });
 
-  // Job description word counter
   function updateJobDescriptionCounter() {
     const value = jdTextarea.value.trim();
     const wordCount = value ? value.split(/\s+/).length : 0;
@@ -151,15 +143,17 @@
 
   jdTextarea.addEventListener("input", updateJobDescriptionCounter);
 
-  // Clear job description
   clearJdButton.addEventListener("click", () => {
+    if (isUploading) return;
+
     jdTextarea.value = "";
     updateJobDescriptionCounter();
     jdTextarea.focus();
   });
 
-  // Sample job description
   sampleJdButton.addEventListener("click", () => {
+    if (isUploading) return;
+
     jdTextarea.value =
       "Senior Python Developer. We are looking for a developer with experience in Python, FastAPI, REST APIs, SQL, PostgreSQL, Git, Docker, problem-solving, and software development.";
 
@@ -167,12 +161,10 @@
     jdTextarea.focus();
   });
 
-  // Dismiss status
   dismissStatusButton.addEventListener("click", () => {
     statusArea.hidden = true;
   });
 
-  // Dark mode toggle
   themeToggle.addEventListener("click", () => {
     const isDark = document.documentElement.classList.toggle("dark");
 
@@ -184,8 +176,8 @@
     );
   });
 
-  // Loading state
   function setLoading(isLoading) {
+    isUploading = isLoading;
     analyzeButton.disabled = isLoading;
     analyzeIcon.hidden = isLoading;
     analyzeSpinner.hidden = !isLoading;
@@ -193,10 +185,45 @@
     analyzeLabel.textContent = isLoading
       ? "Uploading resume..."
       : "Analyze Resume";
+
+    analyzeButton.setAttribute("aria-busy", String(isLoading));
   }
 
-  // Analyze / upload resume
+  async function uploadResume(file) {
+    const formData = new FormData();
+    formData.append("resume", file);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || `Upload failed (HTTP ${response.status}).`
+        );
+      }
+
+      if (!data.message) {
+        throw new Error("The server returned an unexpected response.");
+      }
+
+      return data;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   analyzeButton.addEventListener("click", async () => {
+    if (isUploading) return;
+
     const file = fileInput.files[0];
 
     if (!file) {
@@ -205,50 +232,36 @@
     }
 
     if (!jdTextarea.value.trim()) {
-      showStatus(
-        "error",
-        "Please paste a job description before continuing."
-      );
+      showStatus("error", "Please paste a job description before continuing.");
       return;
     }
 
-    const formData = new FormData();
-    formData.append("resume", file);
-
     setLoading(true);
-    showStatus("info", "Uploading your resume...");
+    showStatus("info", "Uploading your resume. Please wait...");
 
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        body: formData
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Resume upload failed.");
-      }
+      const data = await uploadResume(file);
 
       showStatus(
         "success",
-        `${data.message} Job description is ready. Resume analysis will be connected in the next development step.`
+        `${data.message} Your resume has been uploaded successfully.`
       );
-
     } catch (error) {
-      showStatus(
-        "error",
-        error instanceof TypeError
-          ? "Could not connect to the ResumeIQ server. Make sure the backend is running."
-          : error.message
-      );
+      let message;
 
+      if (error.name === "AbortError") {
+        message = "Upload timed out. Please try again.";
+      } else if (error instanceof TypeError) {
+        message = "Could not connect to the server. Make sure the backend is running.";
+      } else {
+        message = error.message || "Something went wrong. Please try again.";
+      }
+
+      showStatus("error", message);
     } finally {
       setLoading(false);
     }
   });
 
-  // Initialize counter
   updateJobDescriptionCounter();
-
 })();
