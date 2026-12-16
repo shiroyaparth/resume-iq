@@ -39,14 +39,6 @@
 
   <main class="max-w-7xl mx-auto px-5 md:px-8 py-8 md:py-12">
 
-    <div class="demo-banner mb-8">
-      <span class="material-symbols-outlined">science</span>
-      <div>
-        <strong>Demo Preview</strong>
-        <p>This dashboard uses sample data to demonstrate the results interface. It is not an actual analysis of your uploaded resume.</p>
-      </div>
-    </div>
-
     <section class="mb-8">
       <p class="text-sm font-semibold text-blue-600 mb-2">ANALYSIS OVERVIEW</p>
       <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">Your Resume Report</h1>
@@ -60,12 +52,12 @@
 
         <div class="score-ring my-6">
           <div class="score-inner">
-            <span class="text-5xl font-extrabold">78</span>
+            <span id="score-value" class="text-5xl font-extrabold">78</span>
             <span class="text-sm text-slate-400 font-semibold">/ 100</span>
           </div>
         </div>
 
-        <span class="score-label">Good Match</span>
+        <span id="score-label" class="score-label">Good Match</span>
         <p class="text-sm text-slate-500 mt-3 max-w-xs">
           Sample score indicating a potential match with the target job description.
         </p>
@@ -78,12 +70,18 @@
             <span class="text-sm font-semibold text-slate-500">Keyword Match</span>
             <span class="material-symbols-outlined text-blue-600">key</span>
           </div>
-          <p class="text-4xl font-extrabold">18<span class="text-lg text-slate-400">/24</span></p>
+
+          <p class="text-4xl font-extrabold">
+            <span id="kw-matched-count">18</span><span class="text-lg text-slate-400">/<span id="kw-total">24</span></span>
+          </p>
+
           <p class="text-sm text-slate-500 mt-2">Sample keywords identified</p>
+
           <div class="progress-track mt-5">
-            <div class="progress-fill" style="width:75%"></div>
+            <div id="kw-progress" class="progress-fill" style="width:75%"></div>
           </div>
-          <p class="text-xs text-slate-400 mt-2">75% sample match</p>
+
+          <p id="kw-percent" class="text-xs text-slate-400 mt-2">75% sample match</p>
         </div>
 
         <div class="dashboard-card">
@@ -91,9 +89,11 @@
             <span class="text-sm font-semibold text-slate-500">Skills Identified</span>
             <span class="material-symbols-outlined text-violet-600">psychology</span>
           </div>
-          <p class="text-4xl font-extrabold">12</p>
+
+          <p id="skills-count" class="text-4xl font-extrabold">12</p>
           <p class="text-sm text-slate-500 mt-2">Relevant skills in sample data</p>
-          <div class="flex gap-2 mt-5 flex-wrap">
+
+          <div id="skills-tags" class="flex gap-2 mt-5 flex-wrap">
             <span class="mini-tag">Python</span>
             <span class="mini-tag">SQL</span>
             <span class="mini-tag">FastAPI</span>
@@ -105,7 +105,8 @@
             <span class="text-sm font-semibold text-slate-500">Matched Keywords</span>
             <span class="material-symbols-outlined text-emerald-600">check_circle</span>
           </div>
-          <div class="keyword-list">
+
+          <div id="matched-list" class="keyword-list">
             <span class="keyword matched">Python</span>
             <span class="keyword matched">REST API</span>
             <span class="keyword matched">SQL</span>
@@ -120,7 +121,8 @@
             <span class="text-sm font-semibold text-slate-500">Missing Keywords</span>
             <span class="material-symbols-outlined text-amber-600">info</span>
           </div>
-          <div class="keyword-list">
+
+          <div id="missing-list" class="keyword-list">
             <span class="keyword missing">AWS</span>
             <span class="keyword missing">Docker</span>
             <span class="keyword missing">CI/CD</span>
@@ -138,13 +140,14 @@
           <span class="icon-box green">
             <span class="material-symbols-outlined">thumb_up</span>
           </span>
+
           <div>
             <h2 class="font-bold text-lg">Your Strengths</h2>
             <p class="text-sm text-slate-500">Sample positive indicators</p>
           </div>
         </div>
 
-        <ul class="insight-list">
+        <ul id="strengths-list" class="insight-list">
           <li>
             <span class="material-symbols-outlined">check_circle</span>
             Strong alignment with core programming skills.
@@ -165,13 +168,14 @@
           <span class="icon-box amber">
             <span class="material-symbols-outlined">trending_up</span>
           </span>
+
           <div>
             <h2 class="font-bold text-lg">Areas to Improve</h2>
             <p class="text-sm text-slate-500">Sample improvement suggestions</p>
           </div>
         </div>
 
-        <ul class="insight-list improvement-list">
+        <ul id="improvements-list" class="insight-list improvement-list">
           <li>
             <span class="material-symbols-outlined">lightbulb</span>
             Include relevant cloud technology experience.
@@ -194,13 +198,14 @@
         <span class="icon-box blue">
           <span class="material-symbols-outlined">tips_and_updates</span>
         </span>
+
         <div>
           <h2 class="font-bold text-lg">Recommended Next Steps</h2>
           <p class="text-sm text-slate-500">Suggestions based on this sample report</p>
         </div>
       </div>
 
-      <div class="recommendation-grid">
+      <div id="recommendation-list" class="recommendation-grid">
         <div class="recommendation-item">
           <span class="recommendation-number">01</span>
           <div>
@@ -229,6 +234,7 @@
 
     <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
       <p class="text-xs text-slate-400">ResumeIQ · Sample dashboard preview</p>
+
       <a href="index.html" class="primary-button">
         <span class="material-symbols-outlined">refresh</span>
         Analyze Another Resume
