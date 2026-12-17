@@ -6,8 +6,21 @@ from pathlib import Path
 from uuid import uuid4
 from fastapi import Form
 from app.services.pdf_parser import extract_text
-from app.services.analyzer import analyze
+import logging
+
+from fastapi import Depends
+from fastapi.concurrency import run_in_threadpool
+
+from app.services.ai.engine import run_analysis
+from app.services.ai.gemini_provider import GeminiProvider
+from app.services.ai.provider import AIProvider, AIProviderError
 from app import database
+
+logger = logging.getLogger(__name__)
+
+
+def get_provider() -> AIProvider:
+    return GeminiProvider()
 
 app = FastAPI(title="ResumeIQ API")
 database.init_db()
@@ -82,6 +95,7 @@ async def upload_resume(resume: UploadFile = File(...)):
 async def analyze_resume(
     resume: UploadFile = File(...),
     job_description: str = Form(...),
+    provider: AIProvider = Depends(get_provider),
 ):
     content = await read_valid_pdf(resume)
 
@@ -105,7 +119,16 @@ async def analyze_resume(
             detail="No text found in PDF (scanned resume?)"
         )
 
-    result = analyze(text, job_description)
+    try:
+        result = await run_in_threadpool(
+            run_analysis, provider, text, job_description
+        )
+    except AIProviderError:
+        logger.error("AI analysis failed for %s", resume.filename)
+        raise HTTPException(
+            status_code=503,
+            detail="Intelligent analysis is temporarily unavailable. Please try again later."
+        )
 
     analysis_id = uuid4().hex
     response_data = {
@@ -123,7 +146,6 @@ async def analyze_resume(
     )
 
     return response_data
-
 
 @app.get("/history")
 def get_history():
