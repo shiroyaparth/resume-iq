@@ -1,6 +1,9 @@
 from fastapi.testclient import TestClient
 from app import main
 from pathlib import Path
+from app.services.ai.provider import AIProvider, AIProviderError
+from app.services.ai.schemas import AIAnalysis
+from tests.test_ai_provider import VALID
 
 
 client = TestClient(main.app)
@@ -12,6 +15,22 @@ from app import database
 def temp_database(tmp_path, monkeypatch):
     monkeypatch.setattr(database, "DB_PATH", tmp_path / "test.db")
     database.init_db()
+
+class FakeProvider(AIProvider):
+    def __init__(self, fail=False):
+        self.fail = fail
+
+    def analyze(self, resume_text, job_description):
+        if self.fail:
+            raise AIProviderError("down")
+        return AIAnalysis.model_validate(VALID)
+
+
+@pytest.fixture(autouse=True)
+def fake_ai():
+    main.app.dependency_overrides[main.get_provider] = lambda: FakeProvider()
+    yield
+    main.app.dependency_overrides.clear()
 
 
 def test_root_endpoint():
@@ -158,15 +177,16 @@ def test_analyze_success():
         response = client.post(
             "/analyze",
             files={"resume": ("resume.pdf", f, "application/pdf")},
-            data={"job_description": "JavaScript, Docker, AWS"},
+            data={"job_description": "Python developer"},
         )
 
     assert response.status_code == 200
     data = response.json()
-    assert "JavaScript" in data["keywords"]["matched"]
-    assert "AWS" in data["keywords"]["matched"]
-    assert "Docker" in data["keywords"]["missing"]
-    assert data["match_score"] == 67
+    assert data["analysis_version"] == 2
+    assert data["match_score"] == 70
+    assert data["label"] == "Good Match"
+    assert len(data["category_scores"]) == 6
+    assert data["keywords"]["matched"] == ["Python"]
 
 
 def test_analyze_empty_job_description():
@@ -212,7 +232,7 @@ def test_history_after_analyze():
     assert response.status_code == 200
     assert len(rows) == 1
     assert rows[0]["filename"] == "resume.pdf"
-    assert rows[0]["match_score"] == 67
+    assert rows[0]["match_score"] == 70
     assert rows[0]["status"] == "completed"
 
 
@@ -229,7 +249,7 @@ def test_get_analysis_by_id():
 
     assert response.status_code == 200
     assert response.json()["id"] == analysis_id
-    assert response.json()["match_score"] == 67
+    assert response.json()["match_score"] == 70
 
 
 def test_get_analysis_not_found():
@@ -237,3 +257,17 @@ def test_get_analysis_not_found():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Analysis not found"
+
+def test_analyze_ai_failure_returns_503():
+    main.app.dependency_overrides[main.get_provider] = lambda: FakeProvider(fail=True)
+
+    with open(FIXTURE, "rb") as f:
+        response = client.post(
+            "/analyze",
+            files={"resume": ("resume.pdf", f, "application/pdf")},
+            data={"job_description": "Python developer"},
+        )
+
+    assert response.status_code == 503
+    assert "temporarily unavailable" in response.json()["detail"]
+    assert client.get("/history").json() == []
