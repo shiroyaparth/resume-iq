@@ -86,4 +86,73 @@ document.addEventListener("DOMContentLoaded", () => {
     item.append(num, box);
     rec.appendChild(item);
   });
+  // ---- AI v2 sections (all optional; old History rows don't have them) ----
+  const addText = (parent, tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  };
+
+  const hasV2 = data.summary || data.category_scores || data.requirements;
+
+  if (hasV2) {
+    $("ai-extra").hidden = false;
+
+    // Overall assessment
+    if (data.summary) {
+      $("summary-text").textContent = data.summary.assessment || "";
+      $("summary-suitability").textContent = data.summary.suitability || "";
+      fillChips($("summary-strong"), data.summary.strongest_areas || [], "keyword matched");
+      fillChips($("summary-gaps"), data.summary.biggest_gaps || [], "keyword missing");
+    } else {
+      $("summary-card").hidden = true;
+    }
+
+    // Score breakdown (progress bars)
+    const cats = data.category_scores || [];
+    const catList = $("category-list");
+    catList.innerHTML = "";
+    cats.forEach((c) => {
+      const row = document.createElement("div");
+      const head = addText(row, "div", "", "flex justify-between text-sm font-semibold mb-1");
+      addText(head, "span", c.label);
+      addText(head, "span", c.score + "%");
+      const track = addText(row, "div", "", "progress-track");
+      const fill = addText(track, "div", "", "progress-fill");
+      fill.style.width = c.score + "%";
+      catList.appendChild(row);
+    });
+    $("category-card").hidden = cats.length === 0;
+
+    // Requirement evidence
+    const reqs = data.requirements || [];
+    const reqList = $("requirements-list");
+    reqList.innerHTML = "";
+    reqs.forEach((r) => {
+      const row = document.createElement("div");
+      row.className = "recommendation-item";
+      const box = document.createElement("div");
+      addText(box, "h3", `${r.name} (${r.importance} · ${r.status})`);
+      addText(box, "p", r.evidence ? `Evidence: ${r.evidence}` : "No evidence found in the resume.");
+      row.appendChild(box);
+      reqList.appendChild(row);
+    });
+    $("requirements-card").hidden = reqs.length === 0;
+
+    // Project recommendations
+    const projects = data.project_recommendations || [];
+    const projectList = $("project-list");
+    projectList.innerHTML = "";
+    projects.forEach((p) => addText(projectList, "li", `${p.title}: ${p.description}`));
+    $("project-card").hidden = projects.length === 0;
+
+    // Resume writing improvements
+    const writing = data.resume_writing_improvements || [];
+    const writingList = $("writing-list");
+    writingList.innerHTML = "";
+    writing.forEach((w) => addText(writingList, "li", `${w.issue} → ${w.suggestion}`));
+    $("writing-card").hidden = writing.length === 0;
+  }
 });

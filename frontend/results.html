@@ -232,6 +232,47 @@
       </div>
     </section>
 
+    <section id="ai-extra" class="mb-8" hidden>
+
+  <div id="summary-card" class="dashboard-card mb-5">
+    <h2 class="font-bold text-lg mb-2">Overall Assessment</h2>
+    <p id="summary-text" class="text-sm text-slate-600"></p>
+    <p id="summary-suitability" class="text-sm font-semibold mt-3"></p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-4">
+      <div>
+        <p class="text-xs font-bold uppercase text-slate-500 mb-2">Strongest areas</p>
+        <div id="summary-strong" class="keyword-list"></div>
+      </div>
+      <div>
+        <p class="text-xs font-bold uppercase text-slate-500 mb-2">Biggest gaps</p>
+        <div id="summary-gaps" class="keyword-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="category-card" class="dashboard-card mb-5">
+    <h2 class="font-bold text-lg mb-4">Score Breakdown</h2>
+    <div id="category-list" class="flex flex-col gap-4"></div>
+  </div>
+
+  <div id="requirements-card" class="dashboard-card mb-5">
+    <h2 class="font-bold text-lg mb-4">Requirement Evidence</h2>
+    <div id="requirements-list" class="flex flex-col gap-3"></div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div id="project-card" class="dashboard-card">
+      <h2 class="font-bold text-lg mb-4">Project Recommendations</h2>
+      <ul id="project-list" class="insight-list"></ul>
+    </div>
+    <div id="writing-card" class="dashboard-card">
+      <h2 class="font-bold text-lg mb-4">Resume Writing Improvements</h2>
+      <ul id="writing-list" class="insight-list"></ul>
+    </div>
+  </div>
+
+</section>
+
     <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
       <p class="text-xs text-slate-400">ResumeIQ · Sample dashboard preview</p>
 
