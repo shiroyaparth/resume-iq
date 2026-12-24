@@ -1,3 +1,0 @@
-ResumeIQ Team Notes
-Project: ResumeIQ
-Status: Backend and Frontend development started
